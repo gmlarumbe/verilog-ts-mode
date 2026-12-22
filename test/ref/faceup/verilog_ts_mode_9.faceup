@@ -1,0 +1,9 @@
+«k:if» «:verilog-ts-font-lock-parenthesis-face:(»1«:verilog-ts-font-lock-parenthesis-face:)» «:verilog-ts-font-lock-grouping-keywords-face:begin»
+    a «:verilog-ts-font-lock-punctuation-face:=» 1«:verilog-ts-font-lock-punctuation-face:;»
+«:verilog-ts-font-lock-grouping-keywords-face:end»
+«:verilog-ts-font-lock-module-face:my_cell» «:verilog-ts-font-lock-instance-face:u_cell» «:verilog-ts-font-lock-parenthesis-face:(»
+    «:verilog-ts-font-lock-operator-face:.»«:verilog-ts-font-lock-port-connection-face:CP» «:verilog-ts-font-lock-parenthesis-face:(»clk_in«:verilog-ts-font-lock-parenthesis-face:)»«:verilog-ts-font-lock-punctuation-face:,» «x:// input»
+    «:verilog-ts-font-lock-operator-face:.»«:verilog-ts-font-lock-port-connection-face:TE» «:verilog-ts-font-lock-parenthesis-face:(»se«:verilog-ts-font-lock-parenthesis-face:)»«:verilog-ts-font-lock-punctuation-face:,»     «x:// input»
+    «:verilog-ts-font-lock-operator-face:.»«:verilog-ts-font-lock-port-connection-face:E»  «:verilog-ts-font-lock-parenthesis-face:(»en«:verilog-ts-font-lock-parenthesis-face:)»«:verilog-ts-font-lock-punctuation-face:,»
+    «:verilog-ts-font-lock-operator-face:.»«:verilog-ts-font-lock-port-connection-face:Q»  «:verilog-ts-font-lock-parenthesis-face:(»clk_out«:verilog-ts-font-lock-parenthesis-face:)» «x:// output»
+«:verilog-ts-font-lock-parenthesis-face:)»«:verilog-ts-font-lock-punctuation-face:;»
