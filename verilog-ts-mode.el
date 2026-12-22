@@ -444,6 +444,7 @@ Node must be of type `verilog-ts-instance-re'.  Otherwise return nil."
        "class_constructor_prototype"
        "module_instantiation"
        "interface_instantiation"
+       "checker_instantiation"
        "always_construct"
        "initial_construct"
        "final_construct"
@@ -1516,7 +1517,7 @@ Indent package imports on ANSI headers, used in conjunction with
            verilog-ts--matcher-unit-scope)
       verilog-ts--anchor-point-min 0)
      ((and (node-is "\\_<\\(block\\|one_line\\)_comment\\_>")
-           (parent-is "\\_<\\(conditional_statement\\|list_of_port_connections\\)\\_>"))
+           (parent-is "\\_<\\(conditional_statement\\|list_of_\\(checker_\\)?port_connections\\)\\_>"))
       parent-bol 0)
      ((and (node-is "\\_<\\(block\\|one_line\\)_comment\\_>")
            (parent-is "\\_<list_of_port_declarations\\_>"))
@@ -1549,10 +1550,10 @@ Indent package imports on ANSI headers, used in conjunction with
            (parent-is "package_declaration"))
       parent-bol verilog-ts-indent-level)
      ;; Instance port/parameters
-     ((node-is "\\(named\\|ordered\\)_port_connection") parent-bol 0)
+     ((node-is "\\(named\\|ordered\\)_\\(checker_\\)?port_connection") parent-bol 0)
      ((node-is "\\(named\\|ordered\\)_parameter_assignment") parent-bol 0)
      ((and (node-is ".")
-           (parent-is "named_port_connection")) ; E.g. ports with `ifdefs
+           (parent-is "named_\\(checker_\\)?port_connection")) ; E.g. ports with `ifdefs
       verilog-ts--anchor-grandparent-bol 0)
      ;; Enclosing
      ((node-is "end") verilog-ts--anchor-end-indent 0)
@@ -1591,7 +1592,7 @@ Indent package imports on ANSI headers, used in conjunction with
      ((node-is "actual_argument") parent 0)
      ;; Blank lines and continued strings
      (verilog-ts--matcher-continued-string verilog-ts--anchor-continued-string 0)
-     ((and (parent-is "list_of_\\(port_connections\\|parameter_value_assignments\\)")
+     ((and (parent-is "list_of_\\(\\(checker_\\)?port_connections\\|parameter_value_assignments\\)")
            verilog-ts--matcher-blank-line)
       parent-bol 0)
      (verilog-ts--matcher-blank-line parent-bol verilog-ts-indent-level)
@@ -1617,6 +1618,7 @@ Indent package imports on ANSI headers, used in conjunction with
        "class_constructor_prototype"
        "module_instantiation"
        "interface_instantiation"
+       "checker_instantiation"
        "always_construct"
        "initial_construct"
        "final_construct"
@@ -1849,7 +1851,7 @@ to SystemVerilog parser."
                    ("Initial" "\\`initial_construct\\'")
                    ("Final" "\\`final_construct\\'")
                    ("Generate" "\\`generate_region\\'")
-                   ("Instance" "\\`\\(module\\|interface\\)_instantiation\\'")))
+                   ("Instance" "\\`\\(module\\|interface\\|checker\\)_instantiation\\'")))
      (setq-local treesit-defun-name-function #'verilog-ts--node-identifier-name))
     ('tree
      (setq-local imenu-create-index-function #'verilog-ts-imenu-create-index-tree))
@@ -2661,23 +2663,25 @@ If block is an instance, also align parameters and ports."
   (interactive)
   (let ((node (verilog-ts-block-at-point))
         type name)
-    (unless node
-      (user-error "Not inside a block"))
-    (save-excursion
-      (setq type (treesit-node-type node))
-      (setq name (verilog-ts--node-identifier-name node))
-      (indent-region (treesit-node-start node) (treesit-node-end node))
-      (when (string-match verilog-ts-instance-re type)
-        (verilog-ts-beautify-instance-at-point--align 'parameters)
-        (verilog-ts-beautify-instance-at-point--align 'ports)))
-    (message "%s : %s" type name)))
+    (catch 'abort
+      (unless node
+        (message "Not inside a block")
+        (throw 'abort nil))
+      (save-excursion
+        (setq type (treesit-node-type node))
+        (setq name (verilog-ts--node-identifier-name node))
+        (indent-region (treesit-node-start node) (treesit-node-end node))
+        (when (string-match verilog-ts-instance-re type)
+          (verilog-ts-beautify-instance-at-point--align 'parameters)
+          (verilog-ts-beautify-instance-at-point--align 'ports)))
+      (message "%s : %s" type name))))
 
 (defun verilog-ts-beautify-instances-current-buffer ()
   "Beautify all the instances in current buffer."
   (let (node)
     (save-excursion
       (goto-char (point-min))
-      (while (setq node (treesit-search-forward (verilog-ts--node-at-point) verilog-ts-instance-re))
+      (while (setq node (treesit-search-forward-goto (verilog-ts--node-at-point) verilog-ts-instance-re))
         (goto-char (treesit-node-start node))
         (verilog-ts-beautify-block-at-point)
         (setq node (treesit-search-forward (verilog-ts--node-at-point) verilog-ts-instance-re))
